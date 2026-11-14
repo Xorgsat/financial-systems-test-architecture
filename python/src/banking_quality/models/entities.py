@@ -1,8 +1,9 @@
 """Domain entities and schemas matching ParaBank OpenAPI contract."""
 
 from decimal import Decimal
-from typing import Optional, List, Any
-from pydantic import BaseModel, Field, field_validator
+from typing import Any
+
+from pydantic import BaseModel, field_validator
 
 
 class Address(BaseModel):
@@ -39,7 +40,7 @@ class Transaction(BaseModel):
     type: str  # Debit | Credit
     date: int  # Epoch milliseconds
     amount: Decimal
-    description: Optional[str] = None
+    description: str | None = None
 
     @field_validator("amount", mode="before")
     @classmethod
@@ -66,8 +67,8 @@ class BillPayResult(BaseModel):
 
 
 class LoanResponse(BaseModel):
-    responseDate: Optional[int] = None
-    loanProviderName: Optional[str] = None
+    responseDate: int | None = None
+    loanProviderName: str | None = None
     approved: bool
-    message: Optional[str] = None
-    accountId: Optional[int] = None
+    message: str | None = None
+    accountId: int | None = None

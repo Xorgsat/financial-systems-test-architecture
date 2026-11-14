@@ -1,9 +1,11 @@
 """Root pytest configuration and shared fixtures for Banking Quality Engineering."""
 
+from collections.abc import Generator
+
 import pytest
-from typing import Generator
-from banking_quality.config import settings
+
 from banking_quality.clients.base_client import BaseApiClient
+from banking_quality.config import settings
 
 
 @pytest.fixture(scope="session")

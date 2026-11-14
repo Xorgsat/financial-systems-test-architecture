@@ -1,7 +1,7 @@
 """Account management API client for balances, creation, and cash operations."""
 
 from decimal import Decimal
-from typing import List, Optional
+
 from requests import Response
 
 from banking_quality.clients.base_client import BaseApiClient
@@ -14,7 +14,7 @@ logger = get_logger("AccountApiClient")
 class AccountApiClient(BaseApiClient):
     """Client for managing banking accounts via REST API."""
 
-    def get_customer_accounts(self, customer_id: int, expected_status: int = 200) -> List[Account]:
+    def get_customer_accounts(self, customer_id: int, expected_status: int = 200) -> list[Account]:
         """Retrieve all accounts belonging to a customer."""
         resp = self.get(f"customers/{customer_id}/accounts", expected_status=expected_status)
         raw_list = resp.json()

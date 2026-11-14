@@ -1,8 +1,9 @@
 """Configuration loader for Banking Quality Engineering Framework."""
 
 import os
-from pathlib import Path
 from dataclasses import dataclass
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 # Search for .env in current directory, parent, and repo root
@@ -19,6 +20,7 @@ else:
 @dataclass(frozen=True)
 class Settings:
     """Immutable environment settings."""
+
     base_url: str = os.getenv("BASE_URL", "https://parabank.parasoft.com/parabank")
     api_base_url: str = os.getenv(
         "API_BASE_URL", "https://parabank.parasoft.com/parabank/services/bank"

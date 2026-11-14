@@ -1,15 +1,15 @@
 """Customer test data factory for isolated and deterministic test executions."""
 
-import time
 import random
-from typing import Dict, Any
+import time
+from typing import Any
 
 
 class CustomerDataFactory:
     """Generates randomized, valid customer payloads within ParaBank's VARCHAR(20) username constraint."""
 
     @staticmethod
-    def create_customer_payload(prefix: str = "py") -> Dict[str, Any]:
+    def create_customer_payload(prefix: str = "py") -> dict[str, Any]:
         timestamp_short = str(int(time.time()))[-6:]
         random_suffix = random.randint(100, 999)
         # py (2) + _ + 6 + _ + 3 = 13 characters (well under 20 chars)

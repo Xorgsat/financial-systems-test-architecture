@@ -2,11 +2,12 @@
 
 import pytest
 import requests
-from banking_quality.clients.customer_client import CustomerApiClient
+
 from banking_quality.clients.account_client import AccountApiClient
+from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.clients.transfer_client import TransferApiClient
-from banking_quality.factories.customer_factory import CustomerDataFactory
 from banking_quality.config import settings
+from banking_quality.factories.customer_factory import CustomerDataFactory
 
 
 @pytest.fixture
@@ -41,7 +42,9 @@ def test_unauthenticated_customer_pii_harvesting_risk(
     )
 
     # Observed Vulnerability: Endpoint returns HTTP 200 with full PII
-    assert resp.status_code == 200, "Vulnerability confirmed: REST endpoint requires zero authentication"
+    assert resp.status_code == 200, (
+        "Vulnerability confirmed: REST endpoint requires zero authentication"
+    )
     data = resp.json()
     assert "ssn" in data, "Vulnerability confirmed: Unauthenticated caller can extract SSN"
     assert data["ssn"] == payload["ssn"]
@@ -68,4 +71,6 @@ def test_unauthenticated_fund_transfer_execution_risk(
     )
 
     # Observed Vulnerability: Server executes mutation without authenticating caller
-    assert resp.status_code == 200, "Vulnerability confirmed: Fund transfer executed without authentication"
+    assert resp.status_code == 200, (
+        "Vulnerability confirmed: Fund transfer executed without authentication"
+    )

@@ -1,9 +1,11 @@
 """Transaction history and audit trail verification tests."""
 
 from decimal import Decimal
+
 import pytest
-from banking_quality.clients.customer_client import CustomerApiClient
+
 from banking_quality.clients.account_client import AccountApiClient
+from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.clients.transaction_client import TransactionApiClient
 from banking_quality.factories.customer_factory import CustomerDataFactory
 

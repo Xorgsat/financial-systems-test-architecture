@@ -1,13 +1,13 @@
 """Financial transaction invariant validator using decimal-safe arithmetic."""
 
-from decimal import Decimal, ROUND_HALF_EVEN
-from typing import Dict, Any
+from decimal import ROUND_HALF_EVEN, Decimal
+from typing import Any
 
 
 class InvariantViolationError(AssertionError):
     """Raised when a financial invariant is violated."""
 
-    def __init__(self, message: str, diagnostics: Dict[str, Any]):
+    def __init__(self, message: str, diagnostics: dict[str, Any]):
         super().__init__(message)
         self.diagnostics = diagnostics
 

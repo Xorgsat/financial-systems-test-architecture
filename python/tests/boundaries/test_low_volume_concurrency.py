@@ -1,11 +1,12 @@
 """Low-volume, responsible concurrency experiments on public demonstration infrastructure."""
 
-from decimal import Decimal
-import threading
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+
 import pytest
-from banking_quality.clients.customer_client import CustomerApiClient
+
 from banking_quality.clients.account_client import AccountApiClient
+from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.clients.transfer_client import TransferApiClient
 from banking_quality.factories.customer_factory import CustomerDataFactory
 

@@ -1,6 +1,7 @@
 """Negative authentication and customer access test scenarios."""
 
 import pytest
+
 from banking_quality.clients.customer_client import CustomerApiClient
 
 
@@ -33,7 +34,9 @@ def test_query_non_existent_customer_id(customer_client: CustomerApiClient):
     """Verify behavior when querying a non-existent customer ID."""
     resp = customer_client.get("customers/999999999")
     # ParaBank returns 400 Bad Request or empty response for unknown customer IDs
-    assert resp.status_code in (400, 404), f"Expected 400 or 404 for unknown customer, got {resp.status_code}"
+    assert resp.status_code in (400, 404), (
+        f"Expected 400 or 404 for unknown customer, got {resp.status_code}"
+    )
 
 
 @pytest.mark.negative
@@ -41,4 +44,6 @@ def test_query_non_existent_customer_id(customer_client: CustomerApiClient):
 def test_query_malformed_customer_id(customer_client: CustomerApiClient):
     """Verify behavior when passing negative or malformed customer IDs."""
     resp = customer_client.get("customers/-1")
-    assert resp.status_code in (400, 404), f"Expected client error 400/404 for negative ID, got {resp.status_code}"
+    assert resp.status_code in (400, 404), (
+        f"Expected client error 400/404 for negative ID, got {resp.status_code}"
+    )

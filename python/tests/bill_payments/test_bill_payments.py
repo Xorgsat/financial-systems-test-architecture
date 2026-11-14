@@ -1,10 +1,12 @@
 """Bill payment tests verifying payee disbursement and payer debit invariants."""
 
 from decimal import Decimal
+
 import pytest
-from banking_quality.clients.customer_client import CustomerApiClient
+
 from banking_quality.clients.account_client import AccountApiClient
 from banking_quality.clients.billpay_client import BillPayApiClient
+from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.clients.transaction_client import TransactionApiClient
 from banking_quality.factories.customer_factory import CustomerDataFactory
 from banking_quality.validators.invariant_validator import FinancialInvariantValidator

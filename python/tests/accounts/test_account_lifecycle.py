@@ -1,9 +1,11 @@
 """Account lifecycle, creation, and financial invariant verification tests."""
 
 from decimal import Decimal
+
 import pytest
-from banking_quality.clients.customer_client import CustomerApiClient
+
 from banking_quality.clients.account_client import AccountApiClient
+from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.factories.customer_factory import CustomerDataFactory
 
 
@@ -81,9 +83,9 @@ def test_open_savings_account_funding_invariant(
         f"New account {new_account.id} did not receive opening deposit {OPENING_DEPOSIT}. "
         f"Current: {updated_new.balance}"
     )
-    assert (
-        updated_funding.balance + updated_new.balance == funding_balance_before
-    ), "Conservation of aggregate customer balance violated"
+    assert updated_funding.balance + updated_new.balance == funding_balance_before, (
+        "Conservation of aggregate customer balance violated"
+    )
 
 
 @pytest.mark.account

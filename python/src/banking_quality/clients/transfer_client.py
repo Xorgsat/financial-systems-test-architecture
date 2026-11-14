@@ -1,7 +1,7 @@
 """Transfer API client for moving funds between accounts."""
 
 from decimal import Decimal
-from typing import Optional
+
 from requests import Response
 
 from banking_quality.clients.base_client import BaseApiClient
@@ -18,8 +18,8 @@ class TransferApiClient(BaseApiClient):
         from_account_id: int,
         to_account_id: int,
         amount: Decimal,
-        headers: Optional[dict] = None,
-        expected_status: Optional[int] = 200,
+        headers: dict | None = None,
+        expected_status: int | None = 200,
     ) -> Response:
         """Transfer funds from one account to another."""
         params = {
@@ -27,4 +27,6 @@ class TransferApiClient(BaseApiClient):
             "toAccountId": to_account_id,
             "amount": str(amount),
         }
-        return self.post("transfer", params=params, headers=headers, expected_status=expected_status)
+        return self.post(
+            "transfer", params=params, headers=headers, expected_status=expected_status
+        )

@@ -3,14 +3,14 @@
 import logging
 import re
 import sys
-from typing import Any
+
 from banking_quality.config import settings
 
 SENSITIVE_PATTERNS = [
-    (re.compile(r'("password"\s*:\s*")[^"]+(")', re.IGNORECASE), r'\1[REDACTED]\2'),
-    (re.compile(r'("ssn"\s*:\s*")[^"]+(")', re.IGNORECASE), r'\1[REDACTED_SSN]\2'),
-    (re.compile(r'(password=)[^&]+', re.IGNORECASE), r'\1[REDACTED]'),
-    (re.compile(r'(login/[^/]+/)([^/]+)', re.IGNORECASE), r'\1[REDACTED]'),
+    (re.compile(r'("password"\s*:\s*")[^"]+(")', re.IGNORECASE), r"\1[REDACTED]\2"),
+    (re.compile(r'("ssn"\s*:\s*")[^"]+(")', re.IGNORECASE), r"\1[REDACTED_SSN]\2"),
+    (re.compile(r"(password=)[^&]+", re.IGNORECASE), r"\1[REDACTED]"),
+    (re.compile(r"(login/[^/]+/)([^/]+)", re.IGNORECASE), r"\1[REDACTED]"),
 ]
 
 

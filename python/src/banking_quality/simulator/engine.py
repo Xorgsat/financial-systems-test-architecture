@@ -5,12 +5,11 @@ guarantees (strict balance checks, atomicity, idempotency, concurrent race safet
 that cannot be evaluated on the public demonstration environment.
 """
 
-from decimal import Decimal, ROUND_HALF_EVEN
 import threading
-from typing import Dict, List, Optional
-from dataclasses import dataclass, field
-import uuid
 import time
+import uuid
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_EVEN, Decimal
 
 
 class InsufficientFundsException(Exception):
@@ -49,7 +48,7 @@ class LedgerEntry:
 class IdempotencyRecord:
     key: str
     transaction_id: str
-    response_payload: Dict[str, str]
+    response_payload: dict[str, str]
     created_at: float
 
 
@@ -59,16 +58,20 @@ class ControlledTransactionEngine:
     TWO_PLACES = Decimal("0.01")
 
     def __init__(self) -> None:
-        self.accounts: Dict[int, SimulatedAccount] = {}
-        self.ledger: List[LedgerEntry] = []
-        self.idempotency_store: Dict[str, IdempotencyRecord] = {}
+        self.accounts: dict[int, SimulatedAccount] = {}
+        self.ledger: list[LedgerEntry] = []
+        self.idempotency_store: dict[str, IdempotencyRecord] = {}
         self._global_lock = threading.Lock()
 
     def _quantize(self, amount: Decimal) -> Decimal:
         return amount.quantize(self.TWO_PLACES, rounding=ROUND_HALF_EVEN)
 
     def create_account(
-        self, account_id: int, customer_id: int, initial_balance: Decimal, account_type: str = "CHECKING"
+        self,
+        account_id: int,
+        customer_id: int,
+        initial_balance: Decimal,
+        account_type: str = "CHECKING",
     ) -> SimulatedAccount:
         """Provision a simulated account with baseline balance."""
         with self._global_lock:
@@ -96,8 +99,8 @@ class ControlledTransactionEngine:
         from_account_id: int,
         to_account_id: int,
         amount: Decimal,
-        idempotency_key: Optional[str] = None,
-    ) -> Dict[str, str]:
+        idempotency_key: str | None = None,
+    ) -> dict[str, str]:
         """Execute an atomic inter-account transfer with strict locking and idempotency."""
         amt = self._quantize(amount)
         if amt <= Decimal("0.00"):
@@ -127,60 +130,58 @@ class ControlledTransactionEngine:
         tx_id = f"tx_{uuid.uuid4().hex[:12]}"
         now = time.time()
 
-        with first_acc.lock:
-            with second_acc.lock:
-                from_acc = self.accounts[from_account_id]
-                to_acc = self.accounts[to_account_id]
+        with first_acc.lock, second_acc.lock:
+            from_acc = self.accounts[from_account_id]
+            to_acc = self.accounts[to_account_id]
 
-                # 3. Strict Available Balance Validation (NO UNCHECKED OVERDRAFT)
-                if from_acc.balance < amt:
-                    raise InsufficientFundsException(
-                        f"Account {from_account_id} has balance {from_acc.balance}, "
-                        f"cannot debit {amt}"
+            # 3. Strict Available Balance Validation (NO UNCHECKED OVERDRAFT)
+            if from_acc.balance < amt:
+                raise InsufficientFundsException(
+                    f"Account {from_account_id} has balance {from_acc.balance}, cannot debit {amt}"
+                )
+
+            # 4. Atomic Mutation
+            from_acc.balance -= amt
+            to_acc.balance += amt
+
+            # 5. Double-entry immutable ledger
+            debit_entry = LedgerEntry(
+                id=f"{tx_id}_deb",
+                account_id=from_account_id,
+                entry_type="DEBIT",
+                amount=amt,
+                timestamp=now,
+                description=f"Transfer to #{to_account_id}",
+                status="COMMITTED",
+            )
+            credit_entry = LedgerEntry(
+                id=f"{tx_id}_crd",
+                account_id=to_account_id,
+                entry_type="CREDIT",
+                amount=amt,
+                timestamp=now,
+                description=f"Transfer from #{from_account_id}",
+                status="COMMITTED",
+            )
+            self.ledger.extend([debit_entry, credit_entry])
+
+            payload = {
+                "transaction_id": tx_id,
+                "from_account_id": str(from_account_id),
+                "to_account_id": str(to_account_id),
+                "amount": str(amt),
+                "status": "COMMITTED",
+                "idempotency_cached": "false",
+            }
+
+            # 6. Record Idempotency Key
+            if idempotency_key:
+                with self._global_lock:
+                    self.idempotency_store[idempotency_key] = IdempotencyRecord(
+                        key=idempotency_key,
+                        transaction_id=tx_id,
+                        response_payload=payload,
+                        created_at=now,
                     )
 
-                # 4. Atomic Mutation
-                from_acc.balance -= amt
-                to_acc.balance += amt
-
-                # 5. Double-entry immutable ledger
-                debit_entry = LedgerEntry(
-                    id=f"{tx_id}_deb",
-                    account_id=from_account_id,
-                    entry_type="DEBIT",
-                    amount=amt,
-                    timestamp=now,
-                    description=f"Transfer to #{to_account_id}",
-                    status="COMMITTED",
-                )
-                credit_entry = LedgerEntry(
-                    id=f"{tx_id}_crd",
-                    account_id=to_account_id,
-                    entry_type="CREDIT",
-                    amount=amt,
-                    timestamp=now,
-                    description=f"Transfer from #{from_account_id}",
-                    status="COMMITTED",
-                )
-                self.ledger.extend([debit_entry, credit_entry])
-
-                payload = {
-                    "transaction_id": tx_id,
-                    "from_account_id": str(from_account_id),
-                    "to_account_id": str(to_account_id),
-                    "amount": str(amt),
-                    "status": "COMMITTED",
-                    "idempotency_cached": "false",
-                }
-
-                # 6. Record Idempotency Key
-                if idempotency_key:
-                    with self._global_lock:
-                        self.idempotency_store[idempotency_key] = IdempotencyRecord(
-                            key=idempotency_key,
-                            transaction_id=tx_id,
-                            response_payload=payload,
-                            created_at=now,
-                        )
-
-                return payload
+            return payload

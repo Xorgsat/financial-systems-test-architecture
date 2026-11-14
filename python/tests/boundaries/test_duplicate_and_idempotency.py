@@ -1,12 +1,14 @@
 """Investigation of duplicate submission and idempotency capabilities on public demo."""
 
-from decimal import Decimal
 import uuid
+from decimal import Decimal
+
 import pytest
-from banking_quality.clients.customer_client import CustomerApiClient
+
 from banking_quality.clients.account_client import AccountApiClient
-from banking_quality.clients.transfer_client import TransferApiClient
+from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.clients.transaction_client import TransactionApiClient
+from banking_quality.clients.transfer_client import TransferApiClient
 from banking_quality.factories.customer_factory import CustomerDataFactory
 
 

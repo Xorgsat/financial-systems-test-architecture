@@ -1,10 +1,10 @@
 """Customer and authentication API client."""
 
-import re
-from typing import Any, Dict, Optional
+from typing import Any
+
 from requests import Response
 
-from banking_quality.clients.base_client import BaseApiClient, ApiError
+from banking_quality.clients.base_client import ApiError, BaseApiClient
 from banking_quality.config import settings
 from banking_quality.models.entities import Customer
 from banking_quality.utilities.logger import get_logger
@@ -52,9 +52,11 @@ class CustomerApiClient(BaseApiClient):
             "username": username,
             "password": password,
         }
-        return self.post(f"customers/update/{customer_id}", params=params, expected_status=expected_status)
+        return self.post(
+            f"customers/update/{customer_id}", params=params, expected_status=expected_status
+        )
 
-    def register_customer_via_web(self, customer_data: Dict[str, Any]) -> int:
+    def register_customer_via_web(self, customer_data: dict[str, Any]) -> int:
         """Register a new customer via web form and return customer ID."""
         # 1. Access register.htm to initialize Spring session bean
         reg_url = f"{settings.base_url}/register.htm"
@@ -91,5 +93,7 @@ class CustomerApiClient(BaseApiClient):
         login_resp = self.login_api(customer_data["username"], customer_data["password"])
         customer_obj = login_resp.json()
         customer_id = int(customer_obj["id"])
-        logger.info(f"Registered fresh test customer: ID {customer_id}, username: {customer_data['username']}")
+        logger.info(
+            f"Registered fresh test customer: ID {customer_id}, username: {customer_data['username']}"
+        )
         return customer_id

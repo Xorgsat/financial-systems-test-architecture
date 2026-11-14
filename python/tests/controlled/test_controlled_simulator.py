@@ -4,15 +4,15 @@ Validates ACID guarantees, idempotency deduplication, race condition protection,
 and deadlock freedom in an isolated, deterministic simulation environment.
 """
 
-from decimal import Decimal
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from decimal import Decimal
+
 import pytest
 
 from banking_quality.simulator.engine import (
     ControlledTransactionEngine,
     InsufficientFundsException,
-    AccountNotFoundException,
 )
 
 
@@ -69,7 +69,9 @@ def test_simulator_idempotency_deduplication(sim_engine: ControlledTransactionEn
 
 @pytest.mark.controlled
 @pytest.mark.concurrency
-def test_simulator_concurrent_race_condition_balance_protection(sim_engine: ControlledTransactionEngine):
+def test_simulator_concurrent_race_condition_balance_protection(
+    sim_engine: ControlledTransactionEngine,
+):
     """Verify that high-concurrency competing transfers strictly enforce balance limits without lost updates."""
     # Source has $100.00. 10 concurrent threads each try to transfer $20.00 ($200.00 total requested).
     sim_engine.create_account(301, 3, Decimal("100.00"))

@@ -2,6 +2,7 @@
 
 import pytest
 import requests
+
 from banking_quality.clients.base_client import BaseApiClient
 from banking_quality.config import settings
 from banking_quality.models.entities import Customer
@@ -11,7 +12,9 @@ from banking_quality.models.entities import Customer
 @pytest.mark.contract
 def test_parabank_web_endpoint_reachable():
     """Verify that ParaBank primary web portal responds with HTTP 200/302."""
-    response = requests.get(settings.base_url, timeout=settings.request_timeout, allow_redirects=True)
+    response = requests.get(
+        settings.base_url, timeout=settings.request_timeout, allow_redirects=True
+    )
     assert response.status_code == 200, f"ParaBank portal returned status {response.status_code}"
     assert "ParaBank" in response.text, "ParaBank branding missing from web portal response"
 
@@ -24,7 +27,9 @@ def test_openapi_specification_accessible(api_client: BaseApiClient):
     data = response.json()
     assert data.get("openapi", "").startswith("3.0"), "OpenAPI specification must be version 3.0+"
     assert data.get("info", {}).get("title") == "The ParaBank REST API"
-    assert "/transfer" in data.get("paths", {}), "Expected path /transfer missing from OpenAPI paths"
+    assert "/transfer" in data.get("paths", {}), (
+        "Expected path /transfer missing from OpenAPI paths"
+    )
 
 
 @pytest.mark.smoke

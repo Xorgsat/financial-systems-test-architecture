@@ -1,11 +1,13 @@
 """Fund transfer tests enforcing financial state invariants and investigating edge behaviors."""
 
 from decimal import Decimal
+
 import pytest
-from banking_quality.clients.customer_client import CustomerApiClient
+
 from banking_quality.clients.account_client import AccountApiClient
-from banking_quality.clients.transfer_client import TransferApiClient
+from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.clients.transaction_client import TransactionApiClient
+from banking_quality.clients.transfer_client import TransferApiClient
 from banking_quality.factories.customer_factory import CustomerDataFactory
 from banking_quality.validators.invariant_validator import FinancialInvariantValidator
 
@@ -172,4 +174,6 @@ def test_transfer_overdraft_behavior_investigation(
     assert resp.status_code == 200
 
     after_checking = account_client.get_account(checking.id)
-    assert after_checking.balance < Decimal("0.00"), "Observed defect: account balance went negative"
+    assert after_checking.balance < Decimal("0.00"), (
+        "Observed defect: account balance went negative"
+    )

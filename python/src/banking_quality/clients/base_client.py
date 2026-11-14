@@ -1,6 +1,7 @@
 """Base HTTP client abstraction for ParaBank REST API."""
 
-from typing import Any, Dict, Optional
+from typing import Any
+
 import requests
 from requests import Response, Session
 
@@ -13,7 +14,7 @@ logger = get_logger("BaseApiClient")
 class ApiError(Exception):
     """Exception raised when an API request fails unexpectedly."""
 
-    def __init__(self, message: str, status_code: Optional[int] = None, response_text: str = ""):
+    def __init__(self, message: str, status_code: int | None = None, response_text: str = ""):
         super().__init__(message)
         self.status_code = status_code
         self.response_text = response_text
@@ -24,9 +25,9 @@ class BaseApiClient:
 
     def __init__(
         self,
-        base_url: Optional[str] = None,
-        timeout: Optional[float] = None,
-        session: Optional[Session] = None,
+        base_url: str | None = None,
+        timeout: float | None = None,
+        session: Session | None = None,
     ):
         self.base_url = (base_url or settings.api_base_url).rstrip("/")
         self.timeout = timeout or settings.request_timeout
@@ -42,11 +43,11 @@ class BaseApiClient:
         self,
         method: str,
         path: str,
-        params: Optional[Dict[str, Any]] = None,
-        data: Optional[Any] = None,
-        json_data: Optional[Any] = None,
-        headers: Optional[Dict[str, str]] = None,
-        expected_status: Optional[int] = None,
+        params: dict[str, Any] | None = None,
+        data: Any | None = None,
+        json_data: Any | None = None,
+        headers: dict[str, str] | None = None,
+        expected_status: int | None = None,
     ) -> Response:
         """Execute an HTTP request with logging and diagnostic capture."""
         full_path = path if path.startswith("http") else f"{self.base_url}/{path.lstrip('/')}"

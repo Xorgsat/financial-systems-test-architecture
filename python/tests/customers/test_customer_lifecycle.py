@@ -1,6 +1,7 @@
 """Customer lifecycle tests: registration, profile retrieval, and updates."""
 
 import pytest
+
 from banking_quality.clients.customer_client import CustomerApiClient
 from banking_quality.factories.customer_factory import CustomerDataFactory
 
