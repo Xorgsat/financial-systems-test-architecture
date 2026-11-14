@@ -6,7 +6,8 @@ import * as path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
-const BASE_URL = process.env.BASE_URL || 'https://parabank.parasoft.com/parabank';
+const RAW_BASE_URL = process.env.BASE_URL || 'https://parabank.parasoft.com/parabank';
+const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '') + '/';
 const HEADLESS = process.env.HEADLESS !== 'false';
 
 export default defineConfig({

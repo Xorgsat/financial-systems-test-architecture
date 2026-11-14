@@ -8,8 +8,10 @@ import * as path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const rawBaseUrl = process.env.BASE_URL || 'https://parabank.parasoft.com/parabank';
+
 export const config = {
-  baseUrl: process.env.BASE_URL || 'https://parabank.parasoft.com/parabank',
+  baseUrl: rawBaseUrl.replace(/\/+$/, '') + '/',
   apiBaseUrl: process.env.API_BASE_URL || 'https://parabank.parasoft.com/parabank/services/bank',
   testEnv: process.env.TEST_ENV || 'demo',
   demoUsername: process.env.DEMO_USERNAME || 'john',
