@@ -29,6 +29,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     headless: HEADLESS,
+    launchOptions: {
+      slowMo: process.env.SLOW_MO ? parseInt(process.env.SLOW_MO, 10) : 0,
+    },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
