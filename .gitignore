@@ -58,3 +58,7 @@ reports/*.html
 reports/*.xml
 reports/*.json
 !reports/.gitkeep
+
+# Local Manual Test Runners
+local-runners/
+local/
