@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Transaction",
+  "type": "object",
+  "required": ["id", "accountId", "type", "date", "amount"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "accountId": { "type": "integer", "minimum": 1 },
+    "type": { "type": "string", "enum": ["Debit", "Credit"] },
+    "date": { "type": "integer" },
+    "amount": { "type": ["number", "string"] },
+    "description": { "type": "string" }
+  }
+}

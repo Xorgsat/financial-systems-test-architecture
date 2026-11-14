@@ -1,0 +1,12 @@
+{
+  "nominal_transfers": [
+    { "amount": "0.01", "description": "Minimum positive 1 cent boundary" },
+    { "amount": "25.50", "description": "Representative small retail transfer" },
+    { "amount": "500.00", "description": "Standard funding transfer" }
+  ],
+  "negative_transfers": [
+    { "amount": "0.00", "description": "Zero amount transfer" },
+    { "amount": "-50.00", "description": "Negative amount inversion transfer" },
+    { "amount": "999999.00", "description": "Excessive overdraft transfer" }
+  ]
+}

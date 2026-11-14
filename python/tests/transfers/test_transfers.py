@@ -177,3 +177,62 @@ def test_transfer_overdraft_behavior_investigation(
     assert after_checking.balance < Decimal("0.00"), (
         "Observed defect: account balance went negative"
     )
+
+
+@pytest.mark.transfer
+@pytest.mark.boundary
+def test_transfer_zero_amount(
+    customer_client: CustomerApiClient,
+    account_client: AccountApiClient,
+    transfer_client: TransferApiClient,
+):
+    """Investigate behavior when transferring $0.00."""
+    payload = CustomerDataFactory.create_customer_payload(prefix="zer")
+    customer_id = customer_client.register_customer_via_web(payload)
+    checking = account_client.get_customer_accounts(customer_id)[0]
+    savings = account_client.create_account(customer_id, checking.id, account_type=1)
+
+    s_before = account_client.get_account(checking.id).balance
+    d_before = account_client.get_account(savings.id).balance
+
+    resp = transfer_client.transfer(checking.id, savings.id, Decimal("0.00"))
+    assert resp.status_code == 200
+
+    s_after = account_client.get_account(checking.id).balance
+    d_after = account_client.get_account(savings.id).balance
+    assert s_after == s_before
+    assert d_after == d_before
+
+
+@pytest.mark.transfer
+@pytest.mark.negative
+def test_transfer_negative_amount_inversion(
+    customer_client: CustomerApiClient,
+    account_client: AccountApiClient,
+    transfer_client: TransferApiClient,
+):
+    """Investigate defect: Transferring a negative amount reverses debit/credit direction."""
+    payload = CustomerDataFactory.create_customer_payload(prefix="neg")
+    customer_id = customer_client.register_customer_via_web(payload)
+    checking = account_client.get_customer_accounts(customer_id)[0]
+    savings = account_client.create_account(customer_id, checking.id, account_type=1)
+
+    resp = transfer_client.transfer(checking.id, savings.id, Decimal("-15.00"), expected_status=200)
+    assert resp.status_code == 200
+    assert "Successfully transferred $-15.00" in resp.text
+
+
+@pytest.mark.transfer
+@pytest.mark.negative
+def test_transfer_same_source_and_destination(
+    customer_client: CustomerApiClient,
+    account_client: AccountApiClient,
+    transfer_client: TransferApiClient,
+):
+    """Investigate self-transfer: transferring from account to itself."""
+    payload = CustomerDataFactory.create_customer_payload(prefix="sam")
+    customer_id = customer_client.register_customer_via_web(payload)
+    checking = account_client.get_customer_accounts(customer_id)[0]
+
+    resp = transfer_client.transfer(checking.id, checking.id, Decimal("10.00"))
+    assert resp.status_code == 200

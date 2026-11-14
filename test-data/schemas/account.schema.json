@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Account",
+  "type": "object",
+  "required": ["id", "customerId", "type", "balance"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "customerId": { "type": "integer", "minimum": 1 },
+    "type": { "type": "string", "enum": ["CHECKING", "SAVINGS", "LOAN"] },
+    "balance": { "type": ["number", "string"] }
+  }
+}

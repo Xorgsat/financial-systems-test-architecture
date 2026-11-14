@@ -26,6 +26,7 @@ quadrantChart
     "RSK-04 Same-Account Circular Transfer": [0.7, 0.4]
     "RSK-03 Spurious Zero-Dollar Ledger Entries": [0.8, 0.3]
     "RSK-10 UI Asynchronous Rendering Race": [0.8, 0.5]
+    "RSK-11 Cloudflare WAF Rate Limiting": [0.85, 0.75]
 ```
 
 ---
@@ -44,3 +45,4 @@ quadrantChart
 | **RSK-08** | Financial Accuracy | **Floating-Point Arithmetic Inaccuracy**: Using standard binary floats (`0.1 + 0.2 != 0.3`) causes precision drift in balance calculations and reconciliation failures. | **High (3)** | **Possible (2)** | **6 (Yellow)** | Framework strictly mandates Python `Decimal` with `ROUND_HALF_EVEN` and TypeScript integer minor units (cents) or precise arithmetic. Zero float equality allowed. | **1 (Low)** |
 | **RSK-09** | Reliability | **Blind Mutation Retries Upon Timeout**: Client blindly retrying a timed-out `/transfer` can cause catastrophic multiple debits if the original request succeeded at the server. | **High (3)** | **Possible (3)** | **9 (Yellow)** | Framework architecture enforces: NEVER retry mutations blindly. Upon timeout, issue an independent read query to verify balance state before proceeding. | **2 (Low)** |
 | **RSK-10** | UI Automation | **Asynchronous AJAX Rendering Race Conditions**: JSP markup renders empty tables before AJAX populates rows, leading to flaky element assertions. | **Medium (2)** | **Likely (4)** | **8 (Yellow)** | Playwright web-first assertions with condition-based auto-waits; avoid arbitrary sleep timers. | **2 (Low)** |
+| **RSK-11** | Infrastructure | **Cloudflare WAF Rate Limiting (Error 1015 / HTTP 429)**: High-burst automated test execution against the shared public cloud deployment triggers Cloudflare WAF rate limiting, pausing test traffic. | **Medium (2)** | **Likely (4)** | **8 (Yellow)** | Base client detects HTTP 429 and logs `Retry-After`; test architecture supports containerized local deployment target (`parasoft/parabank`) for high-frequency CI pipelines. | **2 (Low)** |

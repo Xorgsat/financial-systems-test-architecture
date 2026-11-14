@@ -110,3 +110,31 @@ def test_bill_payment_with_invalid_account(billpay_client: BillPayApiClient):
         expected_status=None,
     )
     assert resp.status_code in (400, 404, 500)
+
+
+@pytest.mark.billpay
+@pytest.mark.boundary
+def test_bill_payment_zero_amount(
+    customer_client: CustomerApiClient,
+    account_client: AccountApiClient,
+    billpay_client: BillPayApiClient,
+):
+    """Investigate bill payment submission with zero monetary amount ($0.00)."""
+    payload = CustomerDataFactory.create_customer_payload(prefix="bpz")
+    customer_id = customer_client.register_customer_via_web(payload)
+    payer = account_client.get_customer_accounts(customer_id)[0]
+
+    payee_data = {
+        "name": "Zero Amount Utility",
+        "address": {"street": "1 Main St", "city": "City", "state": "CA", "zipCode": "90210"},
+        "phoneNumber": "555-0000",
+        "accountNumber": 11112222,
+    }
+
+    result = billpay_client.pay_bill(
+        account_id=payer.id,
+        amount=Decimal("0.00"),
+        payee_data=payee_data,
+        expected_status=200,
+    )
+    assert result.amount == Decimal("0.00")

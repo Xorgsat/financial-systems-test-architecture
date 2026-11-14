@@ -74,3 +74,32 @@ def test_unauthenticated_fund_transfer_execution_risk(
     assert resp.status_code == 200, (
         "Vulnerability confirmed: Fund transfer executed without authentication"
     )
+
+
+@pytest.mark.security
+def test_cross_customer_account_enumeration_vulnerability(
+    customer_client: CustomerApiClient,
+    account_client: AccountApiClient,
+):
+    """Verify absence of multi-tenant authorization boundaries: Customer A can inspect Customer B's account."""
+    payload_a = CustomerDataFactory.create_customer_payload(prefix="usra")
+    id_a = customer_client.register_customer_via_web(payload_a)
+    _ = account_client.get_customer_accounts(id_a)[0]
+
+    payload_b = CustomerDataFactory.create_customer_payload(prefix="usrb")
+    id_b = customer_client.register_customer_via_web(payload_b)
+    account_b = account_client.get_customer_accounts(id_b)[0]
+
+    # Use a bare session representing Customer A querying Customer B's account
+    bare_session = requests.Session()
+    resp = bare_session.get(
+        f"{settings.api_base_url}/accounts/{account_b.id}",
+        headers={"Accept": "application/json"},
+        timeout=settings.request_timeout,
+    )
+
+    # Observed Vulnerability: Returns HTTP 200 with Customer B's balance
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["id"] == account_b.id
+    assert data["customerId"] == id_b

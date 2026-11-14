@@ -47,4 +47,49 @@ test.describe('Session Management & State Lifecycle', () => {
     await expect(appPage).toHaveURL(/.*overview\.htm/);
     await expect(appPage.locator('p.smallText')).toContainText(`Welcome ${customer.firstName}`);
   });
+
+  test('maintain session persistence across browser reload @session', async ({ appPage }) => {
+    // 1. Register customer
+    const registrationPage = new RegistrationPage(appPage);
+    await registrationPage.goto();
+    const customer = CustomerFactory.createUniqueCustomer('rel');
+    await registrationPage.registerCustomer(customer);
+    expect(await registrationPage.isRegistrationSuccessful(customer.username)).toBe(true);
+
+    // 2. Reload browser page
+    await appPage.reload({ waitUntil: 'domcontentloaded' });
+
+    // Assert session is maintained after page reload
+    const welcomeHeader = appPage.locator('p.smallText');
+    await expect(welcomeHeader).toContainText(`Welcome ${customer.firstName}`);
+  });
+
+  test('verify back-button behavior after logout enforces authentication on subsequent action @session', async ({ appPage }) => {
+    // 1. Register customer
+    const registrationPage = new RegistrationPage(appPage);
+    await registrationPage.goto();
+    const customer = CustomerFactory.createUniqueCustomer('bck');
+    await registrationPage.registerCustomer(customer);
+    expect(await registrationPage.isRegistrationSuccessful(customer.username)).toBe(true);
+
+    // 2. Navigate to Accounts Overview (GET request)
+    await appPage.getByRole('link', { name: 'Accounts Overview' }).click();
+    await expect(appPage).toHaveURL(/.*overview\.htm/);
+
+    // 3. Log out
+    const loginPage = new LoginPage(appPage);
+    await loginPage.logout();
+    await expect(appPage).toHaveURL(/.*index\.htm/);
+
+    // 4. Click browser back button
+    // Note: Due to lack of Cache-Control: no-store in ParaBank, browser history restores the cached view.
+    await appPage.goBack({ waitUntil: 'domcontentloaded' });
+
+    // 5. Attempt any navigation or reload to trigger a server-side authenticated check
+    await appPage.getByRole('link', { name: 'Transfer Funds' }).click();
+
+    // Verify login panel is visible and server forces authentication
+    const isLoginVisible = await loginPage.isCustomerLoginVisible();
+    expect(isLoginVisible).toBe(true);
+  });
 });

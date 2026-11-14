@@ -20,6 +20,20 @@ class ApiError(Exception):
         self.response_text = response_text
 
 
+class RateLimitError(ApiError):
+    """Exception raised when Cloudflare WAF or server returns HTTP 429 Rate Limited."""
+
+    def __init__(
+        self,
+        message: str,
+        status_code: int = 429,
+        response_text: str = "",
+        retry_after: int | None = None,
+    ):
+        super().__init__(message, status_code=status_code, response_text=response_text)
+        self.retry_after = retry_after
+
+
 class BaseApiClient:
     """Base client managing HTTP communication, logging, and error handling."""
 
@@ -72,6 +86,18 @@ class BaseApiClient:
         logger.debug(
             f"HTTP {response.status_code} <- {full_path} | length: {len(response.content)}"
         )
+
+        if response.status_code == 429:
+            retry_after_str = response.headers.get("Retry-After")
+            retry_after = (
+                int(retry_after_str) if retry_after_str and retry_after_str.isdigit() else None
+            )
+            msg = (
+                f"Rate limited (HTTP 429) on {method} {full_path}. "
+                f"Retry-After: {retry_after}s. Detail: {response.text[:300]}"
+            )
+            logger.warning(msg)
+            raise RateLimitError(msg, response_text=response.text, retry_after=retry_after)
 
         if expected_status and response.status_code != expected_status:
             msg = (

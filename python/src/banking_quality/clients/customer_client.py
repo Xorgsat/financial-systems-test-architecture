@@ -4,7 +4,7 @@ from typing import Any
 
 from requests import Response
 
-from banking_quality.clients.base_client import ApiError, BaseApiClient
+from banking_quality.clients.base_client import ApiError, BaseApiClient, RateLimitError
 from banking_quality.config import settings
 from banking_quality.models.entities import Customer
 from banking_quality.utilities.logger import get_logger
@@ -61,6 +61,16 @@ class CustomerApiClient(BaseApiClient):
         # 1. Access register.htm to initialize Spring session bean
         reg_url = f"{settings.base_url}/register.htm"
         get_resp = self.session.get(reg_url, timeout=self.timeout)
+        if get_resp.status_code == 429:
+            retry_after_str = get_resp.headers.get("Retry-After")
+            retry_after = (
+                int(retry_after_str) if retry_after_str and retry_after_str.isdigit() else None
+            )
+            raise RateLimitError(
+                f"Rate limited (HTTP 429) loading register.htm. Retry-After: {retry_after}s.",
+                response_text=get_resp.text,
+                retry_after=retry_after,
+            )
         if get_resp.status_code != 200:
             raise ApiError(f"Failed to load register.htm: {get_resp.status_code}")
 

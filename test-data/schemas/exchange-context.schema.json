@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UiApiExchangeContext",
+  "type": "object",
+  "required": ["executionId", "username", "sourceAccountId", "destinationAccountId", "transferredAmount", "timestamp"],
+  "properties": {
+    "executionId": { "type": "string" },
+    "username": { "type": "string" },
+    "sourceAccountId": { "type": "integer" },
+    "destinationAccountId": { "type": "integer" },
+    "transferredAmount": { "type": "string" },
+    "sourceBalanceBefore": { "type": "string" },
+    "timestamp": { "type": "string" }
+  }
+}

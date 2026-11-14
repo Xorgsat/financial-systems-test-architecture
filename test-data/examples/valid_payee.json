@@ -1,0 +1,11 @@
+{
+  "name": "Consolidated Edison Co",
+  "address": {
+    "street": "4 Irving Place",
+    "city": "New York",
+    "state": "NY",
+    "zipCode": "10003"
+  },
+  "phoneNumber": "800-752-6633",
+  "accountNumber": 48291045
+}
