@@ -1,0 +1,31 @@
+{
+  "name": "banking-quality-engineering-playwright",
+  "version": "1.0.0",
+  "description": "Enterprise Banking Application Quality Engineering Framework - Playwright Test Suite",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:consistency": "playwright test tests/consistency/",
+    "type-check": "tsc --noEmit",
+    "report": "playwright show-report test-results/html-report"
+  },
+  "keywords": [
+    "banking",
+    "playwright",
+    "quality-engineering",
+    "financial-invariants",
+    "sdet"
+  ],
+  "author": "Quality Engineering Lead",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.48.2",
+    "@types/node": "^22.7.5",
+    "dotenv": "^16.4.5",
+    "typescript": "^5.6.3"
+  }
+}
