@@ -1,0 +1,70 @@
+name: Comprehensive Quality Gate & Reconciliation Pipeline
+
+on:
+  schedule:
+    # Run nightly at 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  end-to-end-quality-gate:
+    name: End-to-End Banking Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: typescript/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Node Dependencies
+        working-directory: ./typescript
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Install Python Dependencies
+        working-directory: ./python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Step 1 - Playwright UI Consistency Workflow
+        working-directory: ./typescript
+        run: |
+          npm run test:consistency
+        env:
+          CI: true
+          HEADLESS: true
+          BASE_URL: https://parabank.parasoft.com/parabank/
+
+      - name: Step 2 - Python API State Reconciliation & Invariants
+        working-directory: ./python
+        run: |
+          pytest --html=../reports/full-quality-gate-report.html --junitxml=../reports/full-quality-gate-results.xml -v
+        env:
+          TEST_ENV: demo
+          BASE_URL: https://parabank.parasoft.com/parabank
+          API_BASE_URL: https://parabank.parasoft.com/parabank/services/bank
+
+      - name: Step 3 - Publish Consolidated Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolidated-quality-artifacts
+          path: |
+            reports/
+            typescript/test-results/html-report/
+          retention-days: 30

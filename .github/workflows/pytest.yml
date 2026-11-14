@@ -1,0 +1,86 @@
+name: Python API & Invariant Test Suite
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'python/**'
+      - '.github/workflows/pytest.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'python/**'
+      - '.github/workflows/pytest.yml'
+  workflow_dispatch:
+    inputs:
+      test_marker:
+        description: 'Pytest Marker Profile'
+        required: true
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - contract
+          - transaction
+          - controlled
+          - all
+
+jobs:
+  pytest-suite:
+    name: Python Financial State & Invariant Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        working-directory: ./python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint & Static Code Analysis
+        working-directory: ./python
+        run: |
+          ruff check .
+
+      - name: Execute Controlled Simulator Tests
+        working-directory: ./python
+        run: |
+          pytest -m controlled -v
+
+      - name: Execute API Smoke Tests
+        if: ${{ github.event.inputs.test_marker == 'smoke' || github.event_name == 'pull_request' }}
+        working-directory: ./python
+        run: |
+          pytest -m smoke --html=../reports/pytest-smoke-report.html --junitxml=../reports/pytest-smoke-results.xml -v
+        env:
+          TEST_ENV: demo
+          BASE_URL: https://parabank.parasoft.com/parabank
+          API_BASE_URL: https://parabank.parasoft.com/parabank/services/bank
+
+      - name: Execute Full API Regression Suite
+        if: ${{ github.event.inputs.test_marker == 'all' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+        working-directory: ./python
+        run: |
+          pytest --html=../reports/pytest-regression-report.html --junitxml=../reports/pytest-regression-results.xml -v
+        env:
+          TEST_ENV: demo
+          BASE_URL: https://parabank.parasoft.com/parabank
+          API_BASE_URL: https://parabank.parasoft.com/parabank/services/bank
+
+      - name: Upload Pytest HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-reports
+          path: reports/
+          retention-days: 14

@@ -1,0 +1,87 @@
+name: Playwright UI Automation Suite
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'typescript/**'
+      - '.github/workflows/playwright.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'typescript/**'
+      - '.github/workflows/playwright.yml'
+  workflow_dispatch:
+    inputs:
+      test_profile:
+        description: 'Test Execution Profile'
+        required: true
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - regression
+          - consistency
+
+jobs:
+  playwright-test:
+    name: Playwright End-to-End Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: typescript/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: ./typescript
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: ./typescript
+        run: npx playwright install --with-deps chromium
+
+      - name: TypeScript Type Check
+        working-directory: ./typescript
+        run: npm run type-check
+
+      - name: Execute Playwright Smoke Tests
+        if: ${{ github.event.inputs.test_profile == 'smoke' || github.event_name == 'pull_request' }}
+        working-directory: ./typescript
+        run: npm run test:smoke
+        env:
+          CI: true
+          HEADLESS: true
+          BASE_URL: https://parabank.parasoft.com/parabank/
+
+      - name: Execute Playwright Regression Suite
+        if: ${{ github.event.inputs.test_profile == 'regression' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+        working-directory: ./typescript
+        run: npm test
+        env:
+          CI: true
+          HEADLESS: true
+          BASE_URL: https://parabank.parasoft.com/parabank/
+
+      - name: Upload Playwright Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: typescript/test-results/html-report/
+          retention-days: 14
+
+      - name: Upload JUnit XML Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-junit
+          path: typescript/test-results/junit.xml
+          retention-days: 14
