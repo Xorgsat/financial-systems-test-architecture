@@ -40,6 +40,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
+          cache-dependency-path: python/pyproject.toml
 
       - name: Install Dependencies
         working-directory: ./python
@@ -57,15 +58,27 @@ jobs:
         run: |
           pytest -m controlled -v
 
+      - name: Start Local ParaBank Container
+        run: |
+          docker run -d --name parabank -p 8080:8080 parasoft/parabank:latest
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/parabank/index.htm > /dev/null; then
+              echo "ParaBank is ready!"
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://localhost:8080/parabank/index.htm > /dev/null
+
       - name: Execute API Smoke Tests
         if: ${{ github.event.inputs.test_marker == 'smoke' || github.event_name == 'pull_request' }}
         working-directory: ./python
         run: |
           pytest -m smoke --html=../reports/pytest-smoke-report.html --junitxml=../reports/pytest-smoke-results.xml -v
         env:
-          TEST_ENV: demo
-          BASE_URL: https://parabank.parasoft.com/parabank
-          API_BASE_URL: https://parabank.parasoft.com/parabank/services/bank
+          TEST_ENV: local
+          BASE_URL: http://localhost:8080/parabank
+          API_BASE_URL: http://localhost:8080/parabank/services/bank
 
       - name: Execute Full API Regression Suite
         if: ${{ github.event.inputs.test_marker == 'all' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
@@ -73,9 +86,9 @@ jobs:
         run: |
           pytest --html=../reports/pytest-regression-report.html --junitxml=../reports/pytest-regression-results.xml -v
         env:
-          TEST_ENV: demo
-          BASE_URL: https://parabank.parasoft.com/parabank
-          API_BASE_URL: https://parabank.parasoft.com/parabank/services/bank
+          TEST_ENV: local
+          BASE_URL: http://localhost:8080/parabank
+          API_BASE_URL: http://localhost:8080/parabank/services/bank
 
       - name: Upload Pytest HTML Report
         if: always()

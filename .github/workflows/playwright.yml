@@ -52,6 +52,18 @@ jobs:
         working-directory: ./typescript
         run: npm run type-check
 
+      - name: Start Local ParaBank Container
+        run: |
+          docker run -d --name parabank -p 8080:8080 parasoft/parabank:latest
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/parabank/index.htm > /dev/null; then
+              echo "ParaBank is ready!"
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://localhost:8080/parabank/index.htm > /dev/null
+
       - name: Execute Playwright Smoke Tests
         if: ${{ github.event.inputs.test_profile == 'smoke' || github.event_name == 'pull_request' }}
         working-directory: ./typescript
@@ -59,7 +71,8 @@ jobs:
         env:
           CI: true
           HEADLESS: true
-          BASE_URL: https://parabank.parasoft.com/parabank/
+          BASE_URL: http://localhost:8080/parabank/
+          API_BASE_URL: http://localhost:8080/parabank/services/bank
 
       - name: Execute Playwright Regression Suite
         if: ${{ github.event.inputs.test_profile == 'regression' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
@@ -68,7 +81,8 @@ jobs:
         env:
           CI: true
           HEADLESS: true
-          BASE_URL: https://parabank.parasoft.com/parabank/
+          BASE_URL: http://localhost:8080/parabank/
+          API_BASE_URL: http://localhost:8080/parabank/services/bank
 
       - name: Upload Playwright Test Report
         if: always()
