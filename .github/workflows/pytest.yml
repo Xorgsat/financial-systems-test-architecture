@@ -62,13 +62,14 @@ jobs:
         run: |
           docker run -d --name parabank -p 8080:8080 parasoft/parabank:latest
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:8080/parabank/services/bank/openapi.json > /dev/null; then
-              echo "ParaBank REST API is ready!"
+            if curl -sf http://localhost:8080/parabank/services/bank/openapi.json > /dev/null && curl -sf http://localhost:8080/parabank/register.htm > /dev/null; then
+              echo "ParaBank REST API and Web Portal are ready!"
               break
             fi
             sleep 2
           done
           curl -sf http://localhost:8080/parabank/services/bank/openapi.json > /dev/null
+          curl -sf http://localhost:8080/parabank/register.htm > /dev/null
 
       - name: Execute API Smoke Tests
         if: ${{ github.event.inputs.test_marker == 'smoke' || github.event_name == 'pull_request' }}

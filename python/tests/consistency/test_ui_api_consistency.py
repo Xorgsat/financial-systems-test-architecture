@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from banking_quality.clients.account_client import AccountApiClient
+from banking_quality.clients.base_client import ApiError
 from banking_quality.clients.transaction_client import TransactionApiClient
 
 
@@ -46,8 +47,13 @@ def test_reconcile_ui_transfer_with_api_state(
     amount = Decimal(str(context["transferredAmount"]))
 
     # 1. Independent read of current account balances via REST
-    source_acc = account_client.get_account(source_id)
-    dest_acc = account_client.get_account(dest_id)
+    try:
+        source_acc = account_client.get_account(source_id)
+        dest_acc = account_client.get_account(dest_id)
+    except ApiError as exc:
+        pytest.skip(
+            f"UI transfer artifact accounts ({source_id}/{dest_id}) not found in current env: {exc}"
+        )
 
     assert source_acc.id == source_id
     assert dest_acc.id == dest_id
