@@ -46,13 +46,13 @@ jobs:
         run: |
           docker run -d --name parabank -p 8080:8080 parasoft/parabank:latest
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:8080/parabank/index.htm > /dev/null; then
-              echo "ParaBank is ready!"
+            if curl -sf http://localhost:8080/parabank/services/bank/openapi.json > /dev/null; then
+              echo "ParaBank REST API is ready!"
               break
             fi
             sleep 2
           done
-          curl -sf http://localhost:8080/parabank/index.htm > /dev/null
+          curl -sf http://localhost:8080/parabank/services/bank/openapi.json > /dev/null
 
       - name: Step 1 - Playwright UI Consistency Workflow
         working-directory: ./typescript
